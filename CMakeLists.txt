@@ -48,6 +48,9 @@ qt_add_qml_module(appFlightLaboratory
         src/qml/PIDLab/PIDTuningGuide.qml
         src/qml/PIDLab/PIDControlLoopDisplay.qml
         src/qml/PIDLab/PIDSignalArrow.qml
+        src/qml/PIDLab/Popups/PIDControllerPopup.qml
+        src/qml/PIDLab/Popups/SummingJunctionPopup.qml
+        src/qml/PIDLab/Popups/AircraftPitchModelPopup.qml
         src/qml/BasicComponents/LabelledSlider.qml
         src/qml/BasicComponents/TelemetryDisplay.qml
         src/qml/BasicComponents/TitledFrame.qml
