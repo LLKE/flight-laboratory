@@ -1,13 +1,18 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "../../BasicComponents" as BC
 
 Popup {
     id: root
 
-    property real kp: 1.5
-    property real ki: 0.05
-    property real kd: 0.4
+    property alias kp: pSlider.value
+    property alias ki: iSlider.value
+    property alias kd: dSlider.value
+    property bool informationVisible: false
+
+    signal applyRequested()
+    signal tuningGuideRequested()
 
     parent: Overlay.overlay
     anchors.centerIn: parent
@@ -38,8 +43,64 @@ Popup {
             }
 
             Button {
+                text: root.informationVisible ? "Controls" : "Information"
+                onClicked: root.informationVisible = !root.informationVisible
+            }
+
+            Button {
                 text: "Close"
                 onClicked: root.close()
+            }
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            visible: !root.informationVisible
+
+            BC.LabelledSlider {
+                id: pSlider
+                title: "Proportional gain (Kp)"
+                from: 0
+                to: 2
+                value: 1.5
+                Layout.fillWidth: true
+            }
+
+            BC.LabelledSlider {
+                id: iSlider
+                title: "Integral gain (Ki)"
+                from: 0
+                to: 2
+                value: 0.05
+                Layout.fillWidth: true
+            }
+
+            BC.LabelledSlider {
+                id: dSlider
+                title: "Derivative gain (Kd)"
+                from: 0
+                to: 1
+                value: 0.4
+                Layout.fillWidth: true
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+
+                Button {
+                    text: "Tuning methods"
+                    onClicked: root.tuningGuideRequested()
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                }
+
+                Button {
+                    text: "Rerun"
+                    onClicked: root.applyRequested()
+                }
             }
         }
 
@@ -48,6 +109,7 @@ Popup {
 
             Layout.fillWidth: true
             Layout.fillHeight: true
+            visible: root.informationVisible
             clip: true
             contentWidth: availableWidth
 

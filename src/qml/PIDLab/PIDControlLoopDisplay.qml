@@ -9,9 +9,15 @@ import "Popups" as PIDPopups
 Item {
     id: root
 
-    property real kp: 1.5
-    property real ki: 0.05
-    property real kd: 0.4
+    property alias kp: pidControllerPopup.kp
+    property alias ki: pidControllerPopup.ki
+    property alias kd: pidControllerPopup.kd
+    property alias setpointMagnitude: summingJunctionPopup.setpointMagnitude
+    property alias pitchDamping: aircraftPitchModelPopup.pitchDamping
+    property alias elevatorEffectiveness: aircraftPitchModelPopup.elevatorEffectiveness
+
+    signal applyRequested()
+    signal tuningGuideRequested()
 
     BC.TitledFrame {
         id: frame
@@ -124,6 +130,7 @@ Item {
 
             PIDPopups.SummingJunctionPopup {
                 id: summingJunctionPopup
+                onApplyRequested: root.applyRequested()
             }
 
             Text {
@@ -161,9 +168,8 @@ Item {
 
             PIDPopups.PIDControllerPopup {
                 id: pidControllerPopup
-                kp: root.kp
-                ki: root.ki
-                kd: root.kd
+                onApplyRequested: root.applyRequested()
+                onTuningGuideRequested: root.tuningGuideRequested()
             }
 
             Text {
@@ -200,6 +206,7 @@ Item {
 
             PIDPopups.AircraftPitchModelPopup {
                 id: aircraftPitchModelPopup
+                onApplyRequested: root.applyRequested()
             }
 
             Text {

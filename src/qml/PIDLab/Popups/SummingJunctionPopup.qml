@@ -1,9 +1,15 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "../../BasicComponents" as BC
 
 Popup {
     id: root
+
+    property alias setpointMagnitude: setpointSlider.value
+    property bool informationVisible: false
+
+    signal applyRequested()
 
     parent: Overlay.overlay
     anchors.centerIn: parent
@@ -34,8 +40,38 @@ Popup {
             }
 
             Button {
+                text: root.informationVisible ? "Controls" : "Information"
+                onClicked: root.informationVisible = !root.informationVisible
+            }
+
+            Button {
                 text: "Close"
                 onClicked: root.close()
+            }
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            visible: !root.informationVisible
+
+            BC.LabelledSlider {
+                id: setpointSlider
+                title: "Pitch setpoint magnitude"
+                from: 0
+                to: 45
+                value: 45
+                Layout.fillWidth: true
+            }
+
+            Item {
+                Layout.fillHeight: true
+            }
+
+            Button {
+                text: "Rerun"
+                Layout.alignment: Qt.AlignRight
+                onClicked: root.applyRequested()
             }
         }
 
@@ -44,6 +80,7 @@ Popup {
 
             Layout.fillWidth: true
             Layout.fillHeight: true
+            visible: root.informationVisible
             clip: true
             contentWidth: availableWidth
 

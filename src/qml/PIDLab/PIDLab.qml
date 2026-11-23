@@ -42,11 +42,11 @@ Item {
     }
 
     function rerunSimulation() {
-        applyPidParams(pSlider.value, iSlider.value, dSlider.value)
-        applySetpointChange(setpointSlider.value)
+        applyPidParams(controlLoopDisplay.kp, controlLoopDisplay.ki, controlLoopDisplay.kd)
+        applySetpointChange(controlLoopDisplay.setpointMagnitude)
         applyPitchModelParams(
-            pitchDampingSlider.value,
-            elevatorEffectivenessSlider.value
+            controlLoopDisplay.pitchDamping,
+            controlLoopDisplay.elevatorEffectiveness
         )
         restartEngine()
     }
@@ -103,149 +103,7 @@ Item {
         spacing: parent.width / 100
 
         ColumnLayout {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.preferredWidth: root.width / 3
-            Layout.minimumWidth: 0
-            spacing: parent.height / 100
-
-            BC.TitledFrame {
-                id: controls
-
-                title: "PID Parameters"
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.preferredHeight: 3 * root.height / 7
-                Layout.minimumHeight: 0
-
-                ColumnLayout {
-                    id: sliders 
-
-                    anchors.fill: parent
-                    
-                    BC.LabelledSlider {
-                        id: pSlider
-
-                        title: "P"
-                        from: 0
-                        to: 2
-                        value: 1.5
-
-                        Layout.fillWidth: true
-                    }
-                    
-                    BC.LabelledSlider {
-                        id: iSlider
-
-                        title: "I"
-                        from: 0
-                        to: 2.0
-                        value: 0.05
-
-                        Layout.fillWidth: true
-                    }
-
-                    BC.LabelledSlider {
-                        id: dSlider
-
-                        title: "D"
-                        from: 0
-                        to: 1
-                        value: 0.4
-
-                        Layout.fillWidth: true
-                    }
-
-                    Button {
-                        text: "Tuning methods"
-
-                        onClicked: tuningGuide.open()
-                    }
-
-                    Component.onCompleted: {
-                        applyPidParams(pSlider.value, iSlider.value, dSlider.value);
-                    }
-                }
-            }
-
-            BC.TitledFrame {
-                title: "Pitch Setpoint Magnitude"
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.preferredHeight: root.height / 7
-                Layout.minimumHeight: 0
-
-                BC.LabelledSlider {
-                    id: setpointSlider
-
-                    title: ""
-                    from: 0
-                    to: 45
-                    value: 45
-
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                }
-
-            }
-
-            BC.TitledFrame {
-                title: "Pitch Model Parameters"
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.preferredHeight: 2 * root.height / 7
-                Layout.minimumHeight: 0
-
-                ColumnLayout {
-                    anchors.fill: parent
-
-                    BC.LabelledSlider {
-                        id: pitchDampingSlider
-
-                        title: "Pitch damping"
-                        from: 0
-                        to: 2
-                        value: pidLabAdapter.pitchDamping
-                        Layout.fillWidth: true
-                    }
-
-                    BC.LabelledSlider {
-                        id: elevatorEffectivenessSlider
-
-                        title: "Elevator effectiveness"
-                        from: 0
-                        to: 2
-                        value: pidLabAdapter.elevatorEffectiveness
-                        Layout.fillWidth: true
-                    }
-                }
-            }
-
-            BC.TitledFrame {
-                id: rerunControls
-
-                title: "Controls"
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.preferredHeight: root.height / 7
-                Layout.minimumHeight: 0
-
-                RowLayout {
-                    anchors.fill: parent
-
-                    Button {
-                        text: "Rerun"
-                        Layout.alignment: Qt.AlignHCenter
-
-                        onClicked: root.rerunSimulation()
-                    }
-                }
-            }
-        }
-
-        ColumnLayout {
-            Layout.preferredWidth: root.width / 3
+            Layout.preferredWidth: root.width / 2
             Layout.fillHeight: true
             spacing: parent.height / 50
             
@@ -261,11 +119,12 @@ Item {
             }
 
             PIDControlLoopDisplay {
-                kp: pSlider.value
-                ki: iSlider.value
-                kd: dSlider.value
+                id: controlLoopDisplay
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                Component.onCompleted: root.applyPidParams(kp, ki, kd)
+                onApplyRequested: root.rerunSimulation()
+                onTuningGuideRequested: tuningGuide.open()
             }
         }
 
@@ -273,7 +132,7 @@ Item {
 
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.preferredWidth:  root.width / 3
+            Layout.preferredWidth:  root.width / 2
             Layout.minimumWidth: 0
             spacing: parent.height / 50
 

@@ -1,9 +1,16 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "../../BasicComponents" as BC
 
 Popup {
     id: root
+
+    property alias pitchDamping: pitchDampingSlider.value
+    property alias elevatorEffectiveness: elevatorEffectivenessSlider.value
+    property bool informationVisible: false
+
+    signal applyRequested()
 
     parent: Overlay.overlay
     anchors.centerIn: parent
@@ -34,8 +41,47 @@ Popup {
             }
 
             Button {
+                text: root.informationVisible ? "Controls" : "Information"
+                onClicked: root.informationVisible = !root.informationVisible
+            }
+
+            Button {
                 text: "Close"
                 onClicked: root.close()
+            }
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            visible: !root.informationVisible
+
+            BC.LabelledSlider {
+                id: pitchDampingSlider
+                title: "Pitch damping"
+                from: 0
+                to: 2
+                value: 0.5
+                Layout.fillWidth: true
+            }
+
+            BC.LabelledSlider {
+                id: elevatorEffectivenessSlider
+                title: "Elevator effectiveness"
+                from: 0
+                to: 2
+                value: 0.45
+                Layout.fillWidth: true
+            }
+
+            Item {
+                Layout.fillHeight: true
+            }
+
+            Button {
+                text: "Rerun"
+                Layout.alignment: Qt.AlignRight
+                onClicked: root.applyRequested()
             }
         }
 
@@ -44,6 +90,7 @@ Popup {
 
             Layout.fillWidth: true
             Layout.fillHeight: true
+            visible: root.informationVisible
             clip: true
             contentWidth: availableWidth
 
