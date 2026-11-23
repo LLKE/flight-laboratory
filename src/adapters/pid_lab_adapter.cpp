@@ -84,6 +84,7 @@ double PidLabAdapter::accumulatedControlEffort() const
 {
     return _engine->state().accumulatedControlEffort;
 }
+bool PidLabAdapter::attitudeValid() const { return _engine->state().attitudeValid; }
 
 void PidLabAdapter::setControlLoopType(const QString &type)
 {
@@ -180,11 +181,16 @@ void PidLabAdapter::publishState(bool force)
     const PidLabState state = _engine->state();
     const bool hasControlEffortChanged = !_hasPublishedState
         || state.controlEffort != _lastPublishedState.controlEffort;
+    const bool hasAttitudeValidityChanged = !_hasPublishedState
+        || state.attitudeValid != _lastPublishedState.attitudeValid;
 
     emit responseChanged(state.response);
     emit setpointChanged(state.setpoint);
     if (force || hasControlEffortChanged) {
         emit controlEffortChanged(state.controlEffort);
+    }
+    if (force || hasAttitudeValidityChanged) {
+        emit attitudeValidChanged(state.attitudeValid);
     }
     emit accumulatedControlEffortChanged(state.accumulatedControlEffort);
     if (force || state.metricsChanged) {

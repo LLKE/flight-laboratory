@@ -25,6 +25,7 @@ class PidLabAdapter : public FlightLabAdapter
     Q_PROPERTY(double controlEffort READ controlEffort NOTIFY controlEffortChanged)
     Q_PROPERTY(double accumulatedControlEffort READ accumulatedControlEffort
                NOTIFY accumulatedControlEffortChanged)
+    Q_PROPERTY(bool attitudeValid READ attitudeValid NOTIFY attitudeValidChanged)
     QML_ELEMENT
 
 public:
@@ -41,6 +42,7 @@ public:
     double steadyStateError() const;
     double controlEffort() const;
     double accumulatedControlEffort() const;
+    bool attitudeValid() const;
 
     void setControlLoopType(const QString &type);
     void setScenarioType(const QString &type);
@@ -60,6 +62,7 @@ signals:
     void steadyStateErrorChanged(double steadyStateError);
     void controlEffortChanged(double controlEffort);
     void accumulatedControlEffortChanged(double accumulatedControlEffort);
+    void attitudeValidChanged(bool attitudeValid);
     void controllerConfigurationError(const QString &error);
     void modelConfigurationError(const QString &error);
     void scenarioConfigurationError(const QString &error);

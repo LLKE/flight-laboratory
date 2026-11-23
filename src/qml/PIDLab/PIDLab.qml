@@ -112,6 +112,7 @@ Item {
                 visible: true
                 pitch: pidLabAdapter.response
                 roll: 0
+                attitudeValid: pidLabAdapter.attitudeValid
                 
                 // Layout.margins: -root.width / 50
                 Layout.fillWidth: true

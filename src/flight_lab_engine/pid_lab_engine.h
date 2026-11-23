@@ -21,6 +21,7 @@ struct PidLabState
     double settlingTime {};
     double steadyStateError {};
     bool metricsChanged {};
+    bool attitudeValid {};
 };
 
 class PidLabEngine : public FlightLabEngine

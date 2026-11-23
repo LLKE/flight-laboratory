@@ -25,10 +25,7 @@ Item {
 
     property real roll: 0.0
     property real pitch: 0.0
-    property bool attitudeValid: isFinite(roll)
-        && isFinite(pitch)
-        && pitch >= -90
-        && pitch <= 90
+    property bool attitudeValid: true
 
     Rectangle {
 

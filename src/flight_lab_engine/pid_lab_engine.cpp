@@ -37,6 +37,9 @@ PidLabEngine::PidLabEngine()
 
 PidLabState PidLabEngine::state() const
 {
+    const bool attitudeValid = std::isfinite(_response)
+        && _response >= -90.0
+        && _response <= 90.0;
     return {
         _response,
         _setpoint,
@@ -45,7 +48,8 @@ PidLabState PidLabEngine::state() const
         _response_metrics.overshoot(),
         _response_metrics.settlingTime(),
         _response_metrics.steadyStateError(),
-        _metrics_changed
+        _metrics_changed,
+        attitudeValid
     };
 }
 
