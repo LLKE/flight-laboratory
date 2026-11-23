@@ -51,6 +51,7 @@ qt_add_qml_module(appFlightLaboratory
         src/qml/BasicComponents/LabelledSlider.qml
         src/qml/BasicComponents/TelemetryDisplay.qml
         src/qml/BasicComponents/TitledFrame.qml
+        src/qml/BasicComponents/DiagramBlock.qml
         src/qml/Styling/Styling.qml
 
     SOURCES

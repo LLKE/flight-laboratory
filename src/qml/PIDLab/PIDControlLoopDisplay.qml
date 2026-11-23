@@ -135,14 +135,17 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
             }
 
-            Rectangle {
+            BC.DiagramBlock {
                 id: pidBlock
+
+                text: "PID Controller\nKp: " + root.kp.toFixed(2)
+                        + "\nKi: " + root.ki.toFixed(2)
+                        + "\nKd: " + root.kd.toFixed(2)
 
                 x: diagram.width * 0.32
                 y: diagram.signalY - height / 2
                 width: diagram.width * 0.2
                 height: diagram.height * 0.22
-                radius: 5
                 color: "#173D5C"
                 border.color: pidBlockHover.hovered ? "#64B5F6" : "#2196F3"
                 border.width: 2
@@ -154,21 +157,6 @@ Item {
 
                 TapHandler {
                     onTapped: root.showDetails("pid")
-                }
-
-                Text {
-                    anchors.fill: parent
-                    anchors.margins: 3
-                    text: "PID Controller\nKp: " + root.kp.toFixed(2)
-                        + "\nKi: " + root.ki.toFixed(2)
-                        + "\nKd: " + root.kd.toFixed(2)
-                    color: "#FFFFFF"
-                    font.pixelSize: Math.max(8, Math.min(11, pidBlock.width / 9))
-                    font.bold: true
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    minimumPixelSize: 7
-                    fontSizeMode: Text.Fit
                 }
             }
 
