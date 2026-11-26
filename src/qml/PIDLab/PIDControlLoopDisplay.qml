@@ -9,6 +9,8 @@ import "Popups" as PIDPopups
 Item {
     id: root
 
+    property var parameterDefaults: ({})
+
     property alias kp: pidControllerPopup.kp
     property alias ki: pidControllerPopup.ki
     property alias kd: pidControllerPopup.kd
@@ -147,6 +149,7 @@ Item {
 
             PIDPopups.SummingJunctionPopup {
                 id: summingJunctionPopup
+                parameterDefaults: root.parameterDefaults
                 onApplyRequested: root.applyRequested()
             }
 
@@ -185,6 +188,7 @@ Item {
 
             PIDPopups.PIDControllerPopup {
                 id: pidControllerPopup
+                parameterDefaults: root.parameterDefaults
                 onApplyRequested: root.applyRequested()
                 onTuningGuideRequested: root.tuningGuideRequested()
             }
@@ -223,6 +227,7 @@ Item {
 
             PIDPopups.AircraftPitchModelPopup {
                 id: aircraftPitchModelPopup
+                parameterDefaults: root.parameterDefaults
                 onApplyRequested: root.applyRequested()
             }
 
@@ -259,6 +264,7 @@ Item {
 
             PIDPopups.MeasurementErrorsPopup {
                 id: sensorDisturbancePopup
+                parameterDefaults: root.parameterDefaults
                 onApplyRequested: root.applyRequested()
             }
 

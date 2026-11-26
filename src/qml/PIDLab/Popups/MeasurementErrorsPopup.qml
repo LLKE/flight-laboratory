@@ -7,6 +7,7 @@ import "../../BasicComponents" as BC
 Popup {
     id: root
 
+    property var parameterDefaults: ({})
     property alias sensorBias: sensorBiasSlider.value
     property alias noiseMagnitude: noiseMagnitudeSlider.value
     property alias noiseVariance: noiseVarianceSlider.value
@@ -61,7 +62,7 @@ Popup {
             from: -10
             to: 10
             stepSize: 0.1
-            value: 0
+            value: root.parameterDefaults.sensor_bias
             Layout.fillWidth: true
         }
 
@@ -72,7 +73,7 @@ Popup {
             from: 0
             to: 2.5
             stepSize: 0.1
-            value: 0.5
+            value: root.parameterDefaults.measurement_noise_magnitude
             Layout.fillWidth: true
         }
 
@@ -83,7 +84,7 @@ Popup {
             from: 0
             to: 10
             stepSize: 0.1
-            value: 5
+            value: root.parameterDefaults.measurement_noise_variance
             Layout.fillWidth: true
         }
 

@@ -81,6 +81,7 @@ qt_add_qml_module(appFlightLaboratory
         src/control/controllers/controller.h
         src/control/disturbances.h
 
+        src/pid_lab_defaults.h
         src/flight_lab_engine/flight_lab_engine.h
         src/flight_lab_engine/pid_lab_engine.h
         src/flight_lab_engine/pid_lab_engine.cpp

@@ -128,6 +128,7 @@ Item {
 
             PIDControlLoopDisplay {
                 id: controlLoopDisplay
+                parameterDefaults: pidLabAdapter.defaultParams
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Component.onCompleted: root.applyPidParams(kp, ki, kd)

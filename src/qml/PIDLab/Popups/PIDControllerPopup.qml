@@ -6,6 +6,7 @@ import "../../BasicComponents" as BC
 Popup {
     id: root
 
+    property var parameterDefaults: ({})
     property alias kp: pSlider.value
     property alias ki: iSlider.value
     property alias kd: dSlider.value
@@ -63,7 +64,7 @@ Popup {
                 title: "Proportional gain (Kp)"
                 from: 0
                 to: 2
-                value: 1.5
+                value: root.parameterDefaults.kp
                 Layout.fillWidth: true
             }
 
@@ -72,7 +73,7 @@ Popup {
                 title: "Integral gain (Ki)"
                 from: 0
                 to: 2
-                value: 0.05
+                value: root.parameterDefaults.ki
                 Layout.fillWidth: true
             }
 
@@ -81,7 +82,7 @@ Popup {
                 title: "Derivative gain (Kd)"
                 from: 0
                 to: 1
-                value: 0.4
+                value: root.parameterDefaults.kd
                 Layout.fillWidth: true
             }
 

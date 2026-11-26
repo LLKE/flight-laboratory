@@ -3,6 +3,8 @@
 #include <map>
 #include <string>
 
+#include "pid_lab_defaults.h"
+
 namespace
 {
 bool convertParameters(const QVariantMap &input, std::map<std::string, double> &output,
@@ -62,6 +64,24 @@ QString PidLabAdapter::controlLoopType() const
 QString PidLabAdapter::scenarioType() const
 {
     return scenarioTypeName(_engine->scenarioType());
+}
+
+QVariantMap PidLabAdapter::defaultParams() const
+{
+    return {
+        {QStringLiteral("kp"), static_cast<double>(PidLabDefaults::kp)},
+        {QStringLiteral("ki"), static_cast<double>(PidLabDefaults::ki)},
+        {QStringLiteral("kd"), static_cast<double>(PidLabDefaults::kd)},
+        {QStringLiteral("magnitude"), static_cast<double>(PidLabDefaults::setpoint_magnitude)},
+        {QStringLiteral("pitch_damping"), static_cast<double>(PidLabDefaults::pitch_damping)},
+        {QStringLiteral("elevator_effectiveness"),
+         static_cast<double>(PidLabDefaults::elevator_effectiveness)},
+        {QStringLiteral("sensor_bias"), static_cast<double>(PidLabDefaults::sensor_bias)},
+        {QStringLiteral("measurement_noise_magnitude"),
+         static_cast<double>(PidLabDefaults::measurement_noise_magnitude)},
+        {QStringLiteral("measurement_noise_variance"),
+         static_cast<double>(PidLabDefaults::measurement_noise_variance)}
+    };
 }
 
 double PidLabAdapter::pitchDamping() const

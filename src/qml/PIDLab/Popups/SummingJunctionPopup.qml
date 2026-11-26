@@ -6,6 +6,7 @@ import "../../BasicComponents" as BC
 Popup {
     id: root
 
+    property var parameterDefaults: ({})
     property alias setpointMagnitude: setpointSlider.value
     property bool informationVisible: false
 
@@ -60,7 +61,7 @@ Popup {
                 title: "Pitch setpoint magnitude"
                 from: 0
                 to: 45
-                value: 45
+                value: root.parameterDefaults.magnitude
                 Layout.fillWidth: true
             }
 

@@ -10,6 +10,7 @@
 #include "response_metrics.h"
 #include "scenario.h"
 #include "scenario_factory.h"
+#include "pid_lab_defaults.h"
 
 struct PidLabState
 {
@@ -47,16 +48,16 @@ private:
     std::unique_ptr<Scenario> _scenario;
     ResponseMetrics _response_metrics;
     ControlLoopParams _controller_params {
-        {"kp", 1.5},
-        {"ki", 0.05},
-        {"kd", 0.4}
+        {"kp", PidLabDefaults::kp},
+        {"ki", PidLabDefaults::ki},
+        {"kd", PidLabDefaults::kd}
     };
     ControlModelParams _model_params {
-        {"pitch_damping", 0.5},
-        {"elevator_effectiveness", 0.45},
-        {"sensor_bias", 0.0},
-        {"measurement_noise_magnitude", 2.0},
-        {"measurement_noise_variance", 5.0}
+        {"pitch_damping", PidLabDefaults::pitch_damping},
+        {"elevator_effectiveness", PidLabDefaults::elevator_effectiveness},
+        {"sensor_bias", PidLabDefaults::sensor_bias},
+        {"measurement_noise_magnitude", PidLabDefaults::measurement_noise_magnitude},
+        {"measurement_noise_variance", PidLabDefaults::measurement_noise_variance}
     };
     ControlLoopType _controlLoopType {ControlLoopType::Pid};
     ScenarioType _scenarioType {ScenarioType::PitchStep};

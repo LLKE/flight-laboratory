@@ -15,6 +15,7 @@ class PidLabAdapter : public FlightLabAdapter
                NOTIFY controlLoopTypeChanged)
     Q_PROPERTY(QString scenarioType READ scenarioType WRITE setScenarioType
                NOTIFY scenarioTypeChanged)
+    Q_PROPERTY(QVariantMap defaultParams READ defaultParams CONSTANT)
     Q_PROPERTY(double pitchDamping READ pitchDamping NOTIFY modelParamsChanged)
     Q_PROPERTY(double elevatorEffectiveness READ elevatorEffectiveness NOTIFY modelParamsChanged)
     Q_PROPERTY(double response READ response NOTIFY responseChanged)
@@ -32,6 +33,7 @@ public:
 
     QString controlLoopType() const;
     QString scenarioType() const;
+    QVariantMap defaultParams() const;
     double pitchDamping() const;
     double elevatorEffectiveness() const;
     double response() const;

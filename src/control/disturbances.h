@@ -6,6 +6,8 @@
 #include <random>
 #include <stdexcept>
 
+#include "pid_lab_defaults.h"
+
 // ========== Sensor Disturbances ==========
 
 struct WhiteNoise {
@@ -42,8 +44,8 @@ public:
 
 private: 
 
-    float _magnitude {1.0f};
-    float _variance {0.5f};
+    float _magnitude {PidLabDefaults::measurement_noise_magnitude};
+    float _variance {PidLabDefaults::measurement_noise_variance};
     std::mt19937 _engine;
     std::normal_distribution<float> _distribution;
 };

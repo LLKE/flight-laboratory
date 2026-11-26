@@ -4,6 +4,7 @@
 #include "control/loops/control_loop.h"
 #include "control/controllers/pid.h"
 #include "models/pitch_model.h"
+#include "pid_lab_defaults.h"
 
 // Generates an output that can be displayed in front end.
 class pidControlLoop : public ControlLoop {
@@ -18,12 +19,20 @@ public:
     void reset() override;
 
 private:
-    PIDController _pid_controller {{}, 1.5, 0.05, 0.4};
-    PitchModel _model {0.45, 0.5};
+    PIDController _pid_controller {
+        {},
+        PidLabDefaults::kp,
+        PidLabDefaults::ki,
+        PidLabDefaults::kd
+    };
+    PitchModel _model {
+        PidLabDefaults::elevator_effectiveness,
+        PidLabDefaults::pitch_damping
+    };
 
     // Rudimentary measurement errors
     WhiteNoise _measurement_noise {};
-    float _measurement_bias {};
+    float _measurement_bias {PidLabDefaults::sensor_bias};
 };
 
 #endif

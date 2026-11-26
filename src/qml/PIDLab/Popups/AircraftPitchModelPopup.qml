@@ -6,6 +6,7 @@ import "../../BasicComponents" as BC
 Popup {
     id: root
 
+    property var parameterDefaults: ({})
     property alias pitchDamping: pitchDampingSlider.value
     property alias elevatorEffectiveness: elevatorEffectivenessSlider.value
     property bool informationVisible: false
@@ -61,7 +62,7 @@ Popup {
                 title: "Pitch damping"
                 from: 0
                 to: 2
-                value: 0.5
+                value: root.parameterDefaults.pitch_damping
                 Layout.fillWidth: true
             }
 
@@ -70,7 +71,7 @@ Popup {
                 title: "Elevator effectiveness"
                 from: 0
                 to: 2
-                value: 0.45
+                value: root.parameterDefaults.elevator_effectiveness
                 Layout.fillWidth: true
             }
 

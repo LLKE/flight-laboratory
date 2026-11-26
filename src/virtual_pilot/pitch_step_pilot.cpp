@@ -1,8 +1,9 @@
 #include "pitch_step_pilot.h"
 
+#include "pid_lab_defaults.h"
 
 PitchStepPilot::PitchStepPilot() :
-_delay(0), _magnitude(30)
+_delay(0), _magnitude(PidLabDefaults::setpoint_magnitude)
 {}
 
 PitchStepPilot::PitchStepPilot(float delay, float magnitude) :
