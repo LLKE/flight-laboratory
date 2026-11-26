@@ -20,6 +20,10 @@ public:
 private:
     PIDController _pid_controller {{}, 1.5, 0.05, 0.4};
     PitchModel _model {0.45, 0.5};
+
+    // Rudimentary measurement errors
+    WhiteNoise _measurement_noise {};
+    float _measurement_bias {};
 };
 
 #endif

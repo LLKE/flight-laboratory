@@ -16,6 +16,5 @@ protected:
 
     float _control_command {};
 
-    WhiteNoise _measurement_noise {};
 };
 #endif // CONTROLLER_H>

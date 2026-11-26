@@ -9,7 +9,7 @@ pidControlLoop::pidControlLoop(){}
 float pidControlLoop::update(float setpoint, double dt) {
     const float measurement = _model.getPrevValue();
     const float control_command = _pid_controller.getControlCommand(setpoint, measurement, dt);
-    const float pitch_value = _model.getValue(control_command, dt);
+    const float pitch_value = _model.getValue(control_command, dt) + _measurement_noise.getValue() + _measurement_bias;
 
     return pitch_value;
 }
@@ -48,37 +48,47 @@ bool pidControlLoop::updateModelParams(const ControlModelParams &params, std::st
 {
     for (const auto &[name, value] : params) {
         (void)value;
-        if (name != "pitch_damping" && name != "elevator_effectiveness") {
-            error = "Unsupported pitch model parameter: " + name;
+        if (name != "pitch_damping" && name != "elevator_effectiveness"
+            && name != "sensor_bias" && name != "measurement_noise_magnitude"
+            && name != "measurement_noise_variance") {
+            error = "Unsupported control model parameter: " + name;
             return false;
         }
     }
 
-    const auto pitchDamping = params.find("pitch_damping");
-    if (pitchDamping == params.end()) {
-        error = "Missing pitch model parameter: pitch_damping";
-        return false;
-    }
-    const auto elevatorEffectiveness = params.find("elevator_effectiveness");
-    if (elevatorEffectiveness == params.end()) {
-        error = "Missing pitch model parameter: elevator_effectiveness";
-        return false;
+    const char *const names[] = {
+        "pitch_damping",
+        "elevator_effectiveness",
+        "sensor_bias",
+        "measurement_noise_magnitude",
+        "measurement_noise_variance"
+    };
+    float values[5];
+    int index = 0;
+    for (const char *name : names) {
+        const auto it = params.find(name);
+        if (it == params.end()) {
+            error = "Missing control model parameter: " + std::string(name);
+            return false;
+        }
+        const double value = it->second;
+        if (!std::isfinite(value) || std::abs(value) > std::numeric_limits<float>::max()) {
+            error = "Invalid control model parameter: " + std::string(name);
+            return false;
+        }
+        if ((std::string(name) == "measurement_noise_magnitude"
+             || std::string(name) == "measurement_noise_variance") && value < 0.0) {
+            error = "Control model parameter must be non-negative: " + std::string(name);
+            return false;
+        }
+        values[index++] = static_cast<float>(value);
     }
 
-    const double damping = pitchDamping->second;
-    const double effectiveness = elevatorEffectiveness->second;
-    if (!std::isfinite(damping) || std::abs(damping) > std::numeric_limits<float>::max()) {
-        error = "Invalid pitch model parameter: pitch_damping";
-        return false;
-    }
-    if (!std::isfinite(effectiveness)
-        || std::abs(effectiveness) > std::numeric_limits<float>::max()) {
-        error = "Invalid pitch model parameter: elevator_effectiveness";
-        return false;
-    }
-
-    _model.setPitchDamping(static_cast<float>(damping));
-    _model.setElevatorEffectiveness(static_cast<float>(effectiveness));
+    _model.setPitchDamping(values[0]);
+    _model.setElevatorEffectiveness(values[1]);
+    _measurement_bias = values[2];
+    _measurement_noise.setMagnitude(values[3]);
+    _measurement_noise.setVariance(values[4]);
     return true;
 }
 
