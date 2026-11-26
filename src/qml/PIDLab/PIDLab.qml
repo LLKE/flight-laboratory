@@ -25,10 +25,15 @@ Item {
         pidLabAdapter.configureScenario({ magnitude: value })
     }
 
-    function applyPitchModelParams(pitchDamping, elevatorEffectiveness) {
+    function applyPitchModelParams(
+        pitchDamping, elevatorEffectiveness, sensorBias, noiseMagnitude, noiseVariance
+    ) {
         pidLabAdapter.setModelParams({
             pitch_damping: pitchDamping,
-            elevator_effectiveness: elevatorEffectiveness
+            elevator_effectiveness: elevatorEffectiveness,
+            sensor_bias: sensorBias,
+            measurement_noise_magnitude: noiseMagnitude,
+            measurement_noise_variance: noiseVariance
         })
     }
 
@@ -46,7 +51,10 @@ Item {
         applySetpointChange(controlLoopDisplay.setpointMagnitude)
         applyPitchModelParams(
             controlLoopDisplay.pitchDamping,
-            controlLoopDisplay.elevatorEffectiveness
+            controlLoopDisplay.elevatorEffectiveness,
+            controlLoopDisplay.sensorBias,
+            controlLoopDisplay.measurementNoiseMagnitude,
+            controlLoopDisplay.measurementNoiseVariance
         )
         restartEngine()
     }

@@ -53,7 +53,10 @@ private:
     };
     ControlModelParams _model_params {
         {"pitch_damping", 0.5},
-        {"elevator_effectiveness", 0.45}
+        {"elevator_effectiveness", 0.45},
+        {"sensor_bias", 0.0},
+        {"measurement_noise_magnitude", 2.0},
+        {"measurement_noise_variance", 5.0}
     };
     ControlLoopType _controlLoopType {ControlLoopType::Pid};
     ScenarioType _scenarioType {ScenarioType::PitchStep};

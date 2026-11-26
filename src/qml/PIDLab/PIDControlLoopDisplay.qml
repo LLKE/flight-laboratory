@@ -15,6 +15,9 @@ Item {
     property alias setpointMagnitude: summingJunctionPopup.setpointMagnitude
     property alias pitchDamping: aircraftPitchModelPopup.pitchDamping
     property alias elevatorEffectiveness: aircraftPitchModelPopup.elevatorEffectiveness
+    property alias sensorBias: sensorDisturbancePopup.sensorBias
+    property alias measurementNoiseMagnitude: sensorDisturbancePopup.noiseMagnitude
+    property alias measurementNoiseVariance: sensorDisturbancePopup.noiseVariance
 
     signal applyRequested()
     signal tuningGuideRequested()
@@ -70,11 +73,25 @@ Item {
                 bend1Enabled: true
                 bend1X: diagram.outputMidX
                 bend1Y: diagram.feedbackY
-                bend2Enabled: true
-                bend2X: summingJunction.x + summingJunction.width / 2
-                bend2Y: diagram.feedbackY
+                endX: sensorDisturbanceJunction.x + sensorDisturbanceJunction.width
+                endY: diagram.feedbackY
+            }
+
+            PIDSignalArrow {
+                startX: sensorDisturbanceJunction.x
+                startY: diagram.feedbackY
+                bend1Enabled: true
+                bend1X: summingJunction.x + summingJunction.width / 2
+                bend1Y: diagram.feedbackY
                 endX: summingJunction.x + summingJunction.width / 2
                 endY: summingJunction.y + summingJunction.height
+            }
+
+            PIDSignalArrow {
+                startX: sensorDisturbanceJunction.x + sensorDisturbanceJunction.width / 2
+                startY: sensorDisturbanceLabel.y + sensorDisturbanceLabel.height
+                endX: sensorDisturbanceJunction.x + sensorDisturbanceJunction.width / 2
+                endY: sensorDisturbanceJunction.y
             }
 
             Text {
@@ -209,6 +226,56 @@ Item {
                 onApplyRequested: root.applyRequested()
             }
 
+            Rectangle {
+                id: sensorDisturbanceJunction
+
+                x: diagram.width * 0.56 - width / 2
+                y: diagram.feedbackY - height / 2
+                width: Math.min(diagram.width * 0.1, diagram.height * 0.18)
+                height: width
+                radius: width / 2
+                color: "#252A30"
+                border.color: "#D6DEE8"
+                border.width: 2
+
+                HoverHandler {
+                    cursorShape: Qt.PointingHandCursor
+                }
+
+                TapHandler {
+                    onTapped: sensorDisturbancePopup.open()
+                }
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: parent.height * 0.12
+                    text: "+"
+                    color: "#FFFFFF"
+                    font.pixelSize: Math.max(10, parent.width * 0.34)
+                    font.bold: true
+                }
+
+            }
+
+            PIDPopups.MeasurementErrorsPopup {
+                id: sensorDisturbancePopup
+                onApplyRequested: root.applyRequested()
+            }
+
+            Text {
+                id: sensorDisturbanceLabel
+
+                x: diagram.width * 0.46
+                y: diagram.height * 0.56
+                width: diagram.width * 0.2
+                height: diagram.height * 0.12
+                text: "Sensor\nDisturbance"
+                color: "#D6DEE8"
+                font.pixelSize: Math.max(8, Math.min(10, diagram.width / 40))
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+
             Text {
                 id: pitchLabel
 
@@ -222,9 +289,9 @@ Item {
             }
 
             Text {
-                x: diagram.width * 0.42
+                x: diagram.width * 0.55
                 y: diagram.height * 0.83
-                width: diagram.width * 0.25
+                width: diagram.width * 0.24
                 text: "Negative feedback"
                 color: "#AEBAC7"
                 font.pixelSize: Math.max(8, Math.min(11, diagram.width / 36))
@@ -235,7 +302,7 @@ Item {
                 x: diagram.width * 0.2
                 y: diagram.height * 0.94
                 width: diagram.width * 0.6
-                text: "Click the summing point or either block for details"
+                text: "Click a summing point or block for details and settings"
                 color: "#AEBAC7"
                 font.pixelSize: Math.max(8, Math.min(10, diagram.width / 40))
                 horizontalAlignment: Text.AlignHCenter
