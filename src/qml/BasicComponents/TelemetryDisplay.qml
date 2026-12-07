@@ -11,6 +11,9 @@ Frame {
     property int decimals: 1
 
     Layout.minimumWidth: 0
+    Layout.preferredWidth: implicitWidth
+    Layout.maximumWidth: implicitWidth
+    Layout.fillWidth: true
     implicitWidth: 150
     implicitHeight: contentLayout.implicitHeight + topPadding + bottomPadding
     padding: 12

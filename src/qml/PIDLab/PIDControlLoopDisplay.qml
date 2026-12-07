@@ -24,9 +24,11 @@ Item {
 
         anchors.fill: parent
         title: "PID Control Loop"
+        clip: true
 
         Item {
             id: diagram
+            clip: true
 
             anchors.fill: parent
 
@@ -141,6 +143,8 @@ Item {
                 color: "#D6DEE8"
                 font.pixelSize: Math.max(8, Math.min(11, diagram.width / 36))
                 horizontalAlignment: Text.AlignHCenter
+                visible: x + (width - implicitWidth) / 2 >= summingJunction.x + summingJunction.width + 2
+                         && x + (width + implicitWidth) / 2 <= pidBlock.x - 2
             }
 
             BC.DiagramBlock {
@@ -180,6 +184,8 @@ Item {
                 color: "#D6DEE8"
                 font.pixelSize: Math.max(8, Math.min(11, diagram.width / 36))
                 horizontalAlignment: Text.AlignHCenter
+                visible: x + (width - implicitWidth) / 2 >= pidBlock.x + pidBlock.width + 2
+                         && x + (width + implicitWidth) / 2 <= plantBlock.x - 2
             }
 
             BC.DiagramBlock {

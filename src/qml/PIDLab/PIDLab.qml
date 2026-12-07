@@ -13,6 +13,8 @@ Item {
 
     property var padding: 5
 
+    clip: true
+
     function applyPidParams(pValue, iValue, dValue) {
         pidLabAdapter.setControllerParams({
             kp: pValue,
@@ -192,6 +194,10 @@ Item {
             }
 
             RowLayout {
+                id: telemetryRow
+
+                readonly property real minimumCardWidth: 100
+
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.preferredHeight: root.height / 2
@@ -199,9 +205,15 @@ Item {
                 Layout.minimumHeight: 0
 
                 BC.TitledFrame {
+                    id: telemetryFrame
+
                     title: "Telemetry"
                     Layout.fillHeight: true
                     Layout.fillWidth: true
+                    visible: telemetryRow.width >= telemetryGrid.columns * telemetryRow.minimumCardWidth
+                             + telemetryFrame.leftPadding + telemetryFrame.rightPadding
+
+                    clip: true
 
                     GridLayout {
                         id: telemetryGrid

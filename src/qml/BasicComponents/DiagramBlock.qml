@@ -27,6 +27,8 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
         minimumPixelSize: 7
         fontSizeMode: Text.Fit
+
+        visible: root.width + 2 > implicitWidth
     }
 
     TapHandler {
