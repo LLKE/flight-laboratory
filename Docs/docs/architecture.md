@@ -1,30 +1,72 @@
 # Architecture
 
-Flight Laboratory is constructed of a QML front end and a C++ back end. The front end handles the visual elements of the UI, while the back end handles the data that the UI displays.
+Flight Laboratory is a Qt Quick application with a QML front end and a C++ simulation back end. QML presents presets and displays their state. The back end advances each preset's simulation and supplies the state shown by the UI.
 
-## Front End
+## Current structure
 
-The front end does not handle any flight logic. It is solely responsible to display the data that is produced by the back end.
-
-The front end consists of an application window that allows the user to choose a preset. Once chosen, this preset in loaded. 
-
-Presets currently available are:
-
-+ PIDLab 
+The application currently contains the PID Lab preset. `Main.qml` provides the preset selector and loads the PID Lab UI. The UI creates a `PidLabAdapter`, which owns a `PidLabEngine`. The adapter is the QML-facing boundary; the engine coordinates the simulation.
 
 ```mermaid
-flowchart TD
-    Main --> PIDLab
-    Main --> presets[Other Presets]
-    PIDLab --> ArtificialHorizon
+flowchart LR
+    Main["Main.qml<br/>preset selection"] --> PIDLab["PIDLab.qml<br/>PID Lab UI"]
+    PIDLab -->|"properties, invokable methods,<br/>signals"| PidLabAdapter["PidLabAdapter"]
+    PidLabAdapter -. "derives from" .-> FlightLabAdapter["FlightLabAdapter<br/>timer and engine lifecycle"]
+    FlightLabAdapter -->|"owns; calls step(dt) / reset()"| PidLabEngine["PidLabEngine"]
+    PidLabEngine --> Scenario["Scenario<br/>PitchStepScenario"]
+    Scenario --> Pilot["PitchStepPilot"]
+    PidLabEngine --> Loop["ControlLoop<br/>pidControlLoop"]
+    Loop --> Controller["PIDController"]
+    Loop --> Model["PitchModel"]
+    PidLabEngine --> Metrics["ResponseMetrics"]
+    PidLabEngine -->|"published state"| PidLabAdapter
+    PidLabAdapter -->|"property notifications"| PIDLab
 ```
 
-## Back End
+`FlightLabAdapter` is the common Qt object that owns an engine through the `FlightLabEngine` interface. It runs a `QTimer`, calls `step(dt)` on each timeout, and provides reset/restart behavior. Its default timestep is `0.01` seconds. `PidLabAdapter` derives from it, constructs a `PidLabEngine`, exposes PID Lab values and operations to QML, and translates between QML values and the engine's C++ parameter types. It also emits property-change notifications and configuration errors.
 
-This controls all the flight logic.
+`PidLabEngine` implements the engine interface for PID Lab. It owns a control loop, a scenario, and response metrics. It maintains the preset's current response, setpoint, control effort, accumulated effort, and response metrics.
 
-### PIDLab
+## Simulation update flow
 
-![Block Diagram](media/pid.drawio.svg)
+The following diagram shows one timer-driven update. State and configuration changes travel in both directions across the adapter boundary, while the control calculation runs in C++.
 
-As the name suggests, PIDLab uses a [PID controller](/Docs/docs/control/pid.md). 
+```mermaid
+sequenceDiagram
+    participant UI as PIDLab.qml
+    participant Adapter as PidLabAdapter
+    participant Timer as FlightLabAdapter timer
+    participant Engine as PidLabEngine
+    participant Scenario as PitchStepScenario / PitchStepPilot
+    participant Loop as pidControlLoop
+    participant PID as PIDController
+    participant Model as PitchModel
+
+    Timer->>Engine: step(dt)
+    Engine->>Scenario: advance(dt)
+    Scenario-->>Engine: reference and optional reference-change event
+    Engine->>Loop: update(reference, dt)
+    Loop->>Model: getPrevValue()
+    Model-->>Loop: previous pitch measurement
+    Loop->>PID: getControlCommand(reference, measurement, dt)
+    PID-->>Loop: control command
+    Loop->>Model: getValue(control command, dt)
+    Model-->>Loop: updated pitch response
+    Loop-->>Engine: response
+    Engine->>Engine: store state; update effort and response metrics
+    Engine-->>Adapter: step returns
+    Adapter->>Engine: state()
+    Engine-->>Adapter: PidLabState
+    Adapter-->>UI: property notifications and values
+```
+
+For each update, `PidLabEngine` advances the scenario to obtain the reference, then passes that reference and `dt` to the control loop. `pidControlLoop` reads the pitch model's previous value as the measurement, asks the PID controller for a command, and applies that command to the model. The resulting pitch is returned to the engine. The engine tracks control effort and observes the response for metrics. The adapter publishes the resulting values; the QML UI uses them for the artificial horizon, graph, and telemetry displays.
+
+The adapter also passes user changes in the other direction. For example, PID Lab sends controller gains, pitch-model parameters, and scenario settings through `PidLabAdapter`. The adapter converts and validates these inputs before forwarding them to `PidLabEngine`; errors are exposed as adapter signals. Resetting the engine resets the loop, scenario, and response metrics.
+
+## Extension points
+
+The code separates the UI boundary, engine orchestration, scenario generation, and control-loop implementation so that the project can be expanded. New adapters can provide a QML-facing interface for an engine. New engines can implement `FlightLabEngine` and coordinate the logic for another preset. A new preset can also add its QML UI and connect it to the appropriate adapter and engine.
+
+The control side has further interfaces: `ControlLoop` defines the engine-facing loop contract, and `Scenario` defines the reference-generation contract. A new control loop can combine a controller and model appropriate to its use; a new scenario can provide another reference signal. These are extension points, not automatic discovery mechanisms: new QML types, engines, loop types, or scenarios must be registered or wired into the relevant application code. At present, PID Lab constructs `PidLabEngine` directly in `PidLabAdapter`, and `ScenarioFactory` creates the supported scenario type.
+
+See [Components](components.md) for a summary of the current UI and back-end components.
