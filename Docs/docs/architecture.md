@@ -2,6 +2,31 @@
 
 Flight Laboratory is a Qt Quick application with a QML front end and a C++ simulation back end. QML presents presets and displays their state. The back end advances each preset's simulation and supplies the state shown by the UI.
 
+## Conceptual architecture
+
+The UI presents a selection of presets. Each preset has its own UI, adapter, and engine: the adapter translates UI actions and configuration into engine requests, then exposes engine state and events in a form that preset's UI can use. The engine coordinates the pure C++ components required by that preset.
+
+```mermaid
+flowchart TD
+    UI["User Interface"] --> Selection["Preset Selection"]
+
+    Selection --> PresetAUI["Preset A UI"]
+    PresetAUI -->|"actions and configuration"| PresetAAdapter["Preset A Adapter"]
+    PresetAAdapter -->|"translated requests"| PresetAEngine["Preset A Engine"]
+    PresetAEngine -->|"references and coordinates"| PresetAComponents["Pure C++ components<br/>required by Preset A"]
+    PresetAComponents -.->|"results"| PresetAEngine
+    PresetAEngine -.->|"state and events"| PresetAAdapter
+    PresetAAdapter -.->|"UI-ready data and notifications"| PresetAUI
+
+    Selection --> PresetBUI["Preset B UI"]
+    PresetBUI -->|"actions and configuration"| PresetBAdapter["Preset B Adapter"]
+    PresetBAdapter -->|"translated requests"| PresetBEngine["Preset B Engine"]
+    PresetBEngine -->|"references and coordinates"| PresetBComponents["Pure C++ components<br/>required by Preset B"]
+    PresetBComponents -.->|"results"| PresetBEngine
+    PresetBEngine -.->|"state and events"| PresetBAdapter
+    PresetBAdapter -.->|"UI-ready data and notifications"| PresetBUI
+```
+
 ## Current structure
 
 The application currently contains the PID Lab preset. `Main.qml` provides the preset selector and loads the PID Lab UI. The UI creates a `PidLabAdapter`, which owns a `PidLabEngine`. The adapter is the QML-facing boundary; the engine coordinates the simulation.
