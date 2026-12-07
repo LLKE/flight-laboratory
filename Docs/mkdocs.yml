@@ -9,6 +9,12 @@ plugins:
   - search
   - mermaid2
 
+extra_css:
+  - stylesheets/mermaid-lightbox.css
+
+extra_javascript:
+  - javascripts/diagram-lightbox.js
+
 nav: 
   - Home: index.md
   - Getting Started: getting-started.md
