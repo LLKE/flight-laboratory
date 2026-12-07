@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+
+<html class="writer-html5" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="IE=edge" http-equiv="X-UA-Compatible"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/><link href="https://LLKE.github.io/flight-laboratory/architecture/" rel="canonical"/>
+<link href="../img/favicon.ico" rel="shortcut icon"/>
+<title>Architecture - Flight Laboratory</title>
+<link href="../css/theme.css" rel="stylesheet"/>
+<link href="../css/theme_extra.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" rel="stylesheet"/>
+<link href="../stylesheets/mermaid-lightbox.css" rel="stylesheet"/>
+<script>
+        // Current page data
+        var mkdocs_page_name = "Architecture";
+        var mkdocs_page_input_path = "architecture.md";
+        var mkdocs_page_url = "/flight-laboratory/architecture/";
+      </script>
+<!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</head>
+<body class="wy-body-for-nav" role="document">
+<div class="wy-grid-for-nav">
+<nav class="wy-nav-side stickynav" data-toggle="wy-nav-shift">
+<div class="wy-side-scroll">
+<div class="wy-side-nav-search">
+<a class="icon icon-home" href=".."> Flight Laboratory
+        </a><div role="search">
+<form action="../search.html" class="wy-form" id="rtd-search-form" method="get">
+<input aria-label="Search docs" name="q" placeholder="Search docs" title="Type search term here" type="text"/>
+</form>
+</div>
+</div>
+<div aria-label="Navigation menu" class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="" href="../getting-started.md">Getting Started</a>
+</li>
+</ul>
+<p class="caption"><span class="caption-text">Developer Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../development/">Choosing an Editor</a>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../dev-guide/setup-build-qt-creator/">Working in Qt-Creator</a>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../dev-guide/setup-build-vscode/">Working in VSCode</a>
+</li>
+</ul>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal current" href="#">Architecture</a>
+<ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="#conceptual-architecture">Conceptual architecture</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#current-structure">Current structure</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#simulation-update-flow">Simulation update flow</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#extension-points">Extension points</a>
+</li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../components/">Components</a>
+</li>
+</ul>
+<p class="caption"><span class="caption-text">Control</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../control/pid/">PID Controller</a>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../control/virtual-pilot/">Virtual Pilot</a>
+</li>
+</ul>
+<p class="caption"><span class="caption-text">Physics</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../physics/pitch-dynamics-model/">Pitch Dynamics Model</a>
+</li>
+</ul>
+</div>
+</div>
+</nav>
+<section class="wy-nav-content-wrap" data-toggle="wy-nav-shift">
+<nav aria-label="Mobile navigation menu" class="wy-nav-top" role="navigation">
+<i class="fa fa-bars" data-toggle="wy-nav-top"></i>
+<a href="..">Flight Laboratory</a>
+</nav>
+<div class="wy-nav-content">
+<div class="rst-content"><div aria-label="breadcrumbs navigation" role="navigation">
+<ul class="wy-breadcrumbs">
+<li><a aria-label="Docs" class="icon icon-home" href=".."></a></li>
+<li class="breadcrumb-item active">Architecture</li>
+<li class="wy-breadcrumbs-aside">
+<a class="icon icon-github" href="https://github.com/LLKE/flight-laboratory/edit/master/docs/architecture.md"> Edit on GitHub</a>
+</li>
+</ul>
+<hr/>
+</div>
+<div class="document" itemscope="itemscope" itemtype="http://schema.org/Article" role="main">
+<div class="section" itemprop="articleBody">
+<h1 id="architecture">Architecture</h1>
+<p>Flight Laboratory is a Qt Quick application with a QML front end and a C++ simulation back end. QML presents presets and displays their state. The back end advances each preset's simulation and supplies the state shown by the UI.</p>
+<h2 id="conceptual-architecture">Conceptual architecture</h2>
+<p>The UI presents a selection of presets. Each preset has its own UI, adapter, and engine: the adapter translates UI actions and configuration into engine requests, then exposes engine state and events in a form that preset's UI can use. The engine coordinates the pure C++ components required by that preset.</p>
+<div class="mermaid">flowchart TD
+    UI["User Interface"] --&gt; Selection["Preset Selection"]
+
+    Selection --&gt; PresetAUI["Preset A UI"]
+    PresetAUI --&gt;|"actions and configuration"| PresetAAdapter["Preset A Adapter"]
+    PresetAAdapter --&gt;|"translated requests"| PresetAEngine["Preset A Engine"]
+    PresetAEngine --&gt;|"references and coordinates"| PresetAComponents["Pure C++ components&lt;br/&gt;required by Preset A"]
+    PresetAComponents -.-&gt;|"results"| PresetAEngine
+    PresetAEngine -.-&gt;|"state and events"| PresetAAdapter
+    PresetAAdapter -.-&gt;|"UI-ready data and notifications"| PresetAUI
+
+    Selection --&gt; PresetBUI["Preset B UI"]
+    PresetBUI --&gt;|"actions and configuration"| PresetBAdapter["Preset B Adapter"]
+    PresetBAdapter --&gt;|"translated requests"| PresetBEngine["Preset B Engine"]
+    PresetBEngine --&gt;|"references and coordinates"| PresetBComponents["Pure C++ components&lt;br/&gt;required by Preset B"]
+    PresetBComponents -.-&gt;|"results"| PresetBEngine
+    PresetBEngine -.-&gt;|"state and events"| PresetBAdapter
+    PresetBAdapter -.-&gt;|"UI-ready data and notifications"| PresetBUI
+</div>
+<h2 id="current-structure">Current structure</h2>
+<p>The application currently contains the PID Lab preset. <code>Main.qml</code> provides the preset selector and loads the PID Lab UI. The UI creates a <code>PidLabAdapter</code>, which owns a <code>PidLabEngine</code>. The adapter is the QML-facing boundary; the engine coordinates the simulation.</p>
+<div class="mermaid">flowchart LR
+    Main["Main.qml&lt;br/&gt;preset selection"] --&gt; PIDLab["PIDLab.qml&lt;br/&gt;PID Lab UI"]
+    PIDLab --&gt;|"properties, invokable methods,&lt;br/&gt;signals"| PidLabAdapter["PidLabAdapter"]
+    PidLabAdapter -. "derives from" .-&gt; FlightLabAdapter["FlightLabAdapter&lt;br/&gt;timer and engine lifecycle"]
+    FlightLabAdapter --&gt;|"owns; calls step(dt) / reset()"| PidLabEngine["PidLabEngine"]
+    PidLabEngine --&gt; Scenario["Scenario&lt;br/&gt;PitchStepScenario"]
+    Scenario --&gt; Pilot["PitchStepPilot"]
+    PidLabEngine --&gt; Loop["ControlLoop&lt;br/&gt;pidControlLoop"]
+    Loop --&gt; Controller["PIDController"]
+    Loop --&gt; Model["PitchModel"]
+    PidLabEngine --&gt; Metrics["ResponseMetrics"]
+    PidLabEngine --&gt;|"published state"| PidLabAdapter
+    PidLabAdapter --&gt;|"property notifications"| PIDLab
+</div>
+<p><code>FlightLabAdapter</code> is the common Qt object that owns an engine through the <code>FlightLabEngine</code> interface. It runs a <code>QTimer</code>, calls <code>step(dt)</code> on each timeout, and provides reset/restart behavior. Its default timestep is <code>0.01</code> seconds. <code>PidLabAdapter</code> derives from it, constructs a <code>PidLabEngine</code>, exposes PID Lab values and operations to QML, and translates between QML values and the engine's C++ parameter types. It also emits property-change notifications and configuration errors.</p>
+<p><code>PidLabEngine</code> implements the engine interface for PID Lab. It owns a control loop, a scenario, and response metrics. It maintains the preset's current response, setpoint, control effort, accumulated effort, and response metrics.</p>
+<h2 id="simulation-update-flow">Simulation update flow</h2>
+<p>The following diagram shows one timer-driven update. State and configuration changes travel in both directions across the adapter boundary, while the control calculation runs in C++.</p>
+<div class="mermaid">sequenceDiagram
+    participant UI as PIDLab.qml
+    participant Adapter as PidLabAdapter
+    participant Timer as FlightLabAdapter timer
+    participant Engine as PidLabEngine
+    participant Scenario as Pitch-step scenario
+    participant ControlLoop as pidControlLoop
+    participant PID as PIDController
+    participant Model as PitchModel
+
+    Timer-&gt;&gt;Engine: step(dt)
+    Engine-&gt;&gt;Scenario: advance(dt)
+    Scenario--&gt;&gt;Engine: reference and optional reference-change event
+    Engine-&gt;&gt;ControlLoop: update(reference, dt)
+    ControlLoop-&gt;&gt;Model: getPrevValue()
+    Model--&gt;&gt;ControlLoop: previous pitch measurement
+    ControlLoop-&gt;&gt;PID: getControlCommand(reference, measurement, dt)
+    PID--&gt;&gt;ControlLoop: control command
+    ControlLoop-&gt;&gt;Model: getValue(control command, dt)
+    Model--&gt;&gt;ControlLoop: updated pitch response
+    ControlLoop--&gt;&gt;Engine: response
+    Engine-&gt;&gt;Engine: update state, effort, and response metrics
+    Engine--&gt;&gt;Adapter: step returns
+    Adapter-&gt;&gt;Engine: state()
+    Engine--&gt;&gt;Adapter: PidLabState
+    Adapter--&gt;&gt;UI: property notifications and values
+</div>
+<p>For each update, <code>PidLabEngine</code> advances the scenario to obtain the reference, then passes that reference and <code>dt</code> to the control loop. <code>pidControlLoop</code> reads the pitch model's previous value as the measurement, asks the PID controller for a command, and applies that command to the model. The resulting pitch is returned to the engine. The engine tracks control effort and observes the response for metrics. The adapter publishes the resulting values; the QML UI uses them for the artificial horizon, graph, and telemetry displays.</p>
+<p>The adapter also passes user changes in the other direction. For example, PID Lab sends controller gains, pitch-model parameters, and scenario settings through <code>PidLabAdapter</code>. The adapter converts and validates these inputs before forwarding them to <code>PidLabEngine</code>; errors are exposed as adapter signals. Resetting the engine resets the loop, scenario, and response metrics.</p>
+<h2 id="extension-points">Extension points</h2>
+<p>The code separates the UI boundary, engine orchestration, scenario generation, and control-loop implementation so that the project can be expanded. New adapters can provide a QML-facing interface for an engine. New engines can implement <code>FlightLabEngine</code> and coordinate the logic for another preset. A new preset can also add its QML UI and connect it to the appropriate adapter and engine.</p>
+<p>The control side has further interfaces: <code>ControlLoop</code> defines the engine-facing loop contract, and <code>Scenario</code> defines the reference-generation contract. A new control loop can combine a controller and model appropriate to its use; a new scenario can provide another reference signal. These are extension points, not automatic discovery mechanisms: new QML types, engines, loop types, or scenarios must be registered or wired into the relevant application code. At present, PID Lab constructs <code>PidLabEngine</code> directly in <code>PidLabAdapter</code>, and <code>ScenarioFactory</code> creates the supported scenario type.</p>
+<p>See <a href="../components/">Components</a> for a summary of the current UI and back-end components.</p>
+</div>
+</div><footer>
+<div aria-label="Footer Navigation" class="rst-footer-buttons" role="navigation">
+<a class="btn btn-neutral float-left" href="../dev-guide/setup-build-vscode/" title="Working in VSCode"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+<a class="btn btn-neutral float-right" href="../components/" title="Components">Next <span class="icon icon-circle-arrow-right"></span></a>
+</div>
+<hr/>
+<div role="contentinfo">
+<!-- Copyright etc -->
+</div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+</div>
+</div>
+</section>
+</div>
+<div aria-label="Versions" class="rst-versions" role="note">
+<span class="rst-current-version" data-toggle="rst-current-version">
+<span>
+<a class="fa fa-github" href="https://github.com/LLKE/flight-laboratory" style="color: #fcfcfc"> GitHub</a>
+</span>
+<span><a href="../dev-guide/setup-build-vscode/" style="color: #fcfcfc">« Previous</a></span>
+<span><a href="../components/" style="color: #fcfcfc">Next »</a></span>
+</span>
+</div>
+<script src="../js/jquery-3.6.0.min.js"></script>
+<script>var base_url = "..";</script>
+<script src="../js/theme_extra.js"></script>
+<script src="../js/theme.js"></script>
+<script src="../javascripts/diagram-lightbox.js"></script>
+<script src="../search/main.js"></script>
+<script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+<script type="module">import mermaid from "https://unpkg.com/mermaid@10.4.0/dist/mermaid.esm.min.mjs";
+mermaid.initialize({});</script></body>
+</html>

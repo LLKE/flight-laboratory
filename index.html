@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+
+<html class="writer-html5" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="IE=edge" http-equiv="X-UA-Compatible"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="None" name="description"/><link href="https://LLKE.github.io/flight-laboratory/" rel="canonical"/>
+<link href="img/favicon.ico" rel="shortcut icon"/>
+<title>Flight Laboratory</title>
+<link href="css/theme.css" rel="stylesheet"/>
+<link href="css/theme_extra.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" rel="stylesheet"/>
+<link href="stylesheets/mermaid-lightbox.css" rel="stylesheet"/>
+<script>
+        // Current page data
+        var mkdocs_page_name = "Home";
+        var mkdocs_page_input_path = "index.md";
+        var mkdocs_page_url = "/flight-laboratory/";
+      </script>
+<!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]-->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</head>
+<body class="wy-body-for-nav" role="document">
+<div class="wy-grid-for-nav">
+<nav class="wy-nav-side stickynav" data-toggle="wy-nav-shift">
+<div class="wy-side-scroll">
+<div class="wy-side-nav-search">
+<a class="icon icon-home" href="."> Flight Laboratory
+        </a><div role="search">
+<form action="./search.html" class="wy-form" id="rtd-search-form" method="get">
+<input aria-label="Search docs" name="q" placeholder="Search docs" title="Type search term here" type="text"/>
+</form>
+</div>
+</div>
+<div aria-label="Navigation menu" class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation">
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal current" href="#">Home</a>
+<ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="#what-is-flight-laboratory">What is Flight Laboratory?</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#what-is-the-vision">What is the Vision?</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#what-does-flight-laboratory-currently-contain">What does Flight Laboratory currently contain?</a>
+</li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="" href="getting-started.md">Getting Started</a>
+</li>
+</ul>
+<p class="caption"><span class="caption-text">Developer Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="development/">Choosing an Editor</a>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="dev-guide/setup-build-qt-creator/">Working in Qt-Creator</a>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="dev-guide/setup-build-vscode/">Working in VSCode</a>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="architecture/">Architecture</a>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="components/">Components</a>
+</li>
+</ul>
+<p class="caption"><span class="caption-text">Control</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="control/pid/">PID Controller</a>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="control/virtual-pilot/">Virtual Pilot</a>
+</li>
+</ul>
+<p class="caption"><span class="caption-text">Physics</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="physics/pitch-dynamics-model/">Pitch Dynamics Model</a>
+</li>
+</ul>
+</div>
+</div>
+</nav>
+<section class="wy-nav-content-wrap" data-toggle="wy-nav-shift">
+<nav aria-label="Mobile navigation menu" class="wy-nav-top" role="navigation">
+<i class="fa fa-bars" data-toggle="wy-nav-top"></i>
+<a href=".">Flight Laboratory</a>
+</nav>
+<div class="wy-nav-content">
+<div class="rst-content"><div aria-label="breadcrumbs navigation" role="navigation">
+<ul class="wy-breadcrumbs">
+<li><a aria-label="Docs" class="icon icon-home" href="."></a></li>
+<li class="breadcrumb-item active">Home</li>
+<li class="wy-breadcrumbs-aside">
+<a class="icon icon-github" href="https://github.com/LLKE/flight-laboratory/edit/master/docs/index.md"> Edit on GitHub</a>
+</li>
+</ul>
+<hr/>
+</div>
+<div class="document" itemscope="itemscope" itemtype="http://schema.org/Article" role="main">
+<div class="section" itemprop="articleBody">
+<h1 id="flight-laboratory">Flight Laboratory</h1>
+<h2 id="what-is-flight-laboratory">What is Flight Laboratory?</h2>
+<p>Flight Laboratory is the sandbox software to learn about flight. </p>
+<p>It consists of a Qt-based GUI that is controlled by a C++ backend, and set up to allow creation of presets. A preset is a collection of related components that are useful to learn about a specific topic, e.g. an interface to input control parameters, and an artificial horizon for visualization.</p>
+<p>The sky is the limit here (pun intended), as the idea is for it to be extensible, as mentioned, a sandbox.</p>
+<h2 id="what-is-the-vision">What is the Vision?</h2>
+<p>The opening statement may be quite broad, but indeed the idea is that it allows you to learn about, play with and develop your own flight-related software. From guidance, navigation and control to avionics UI development, or even interfacing with embedded devices.</p>
+<h2 id="what-does-flight-laboratory-currently-contain">What does Flight Laboratory currently contain?</h2>
+<p>Currently, one preset is available, yet incomplete: PID Lab. The goal is to create a very simple flight dynamics model, as well as an attitude setpoint and a controller tasked with controlling the model to reach it. This is visualized using an artificial horizon (which exists), and a graph displaying controller output. </p>
+</div>
+</div><footer>
+<div aria-label="Footer Navigation" class="rst-footer-buttons" role="navigation">
+<a class="btn btn-neutral float-right" href="development/" title="Choosing an Editor">Next <span class="icon icon-circle-arrow-right"></span></a>
+</div>
+<hr/>
+<div role="contentinfo">
+<!-- Copyright etc -->
+</div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+</div>
+</div>
+</section>
+</div>
+<div aria-label="Versions" class="rst-versions" role="note">
+<span class="rst-current-version" data-toggle="rst-current-version">
+<span>
+<a class="fa fa-github" href="https://github.com/LLKE/flight-laboratory" style="color: #fcfcfc"> GitHub</a>
+</span>
+<span><a href="development/" style="color: #fcfcfc">Next »</a></span>
+</span>
+</div>
+<script src="js/jquery-3.6.0.min.js"></script>
+<script>var base_url = ".";</script>
+<script src="js/theme_extra.js"></script>
+<script src="js/theme.js"></script>
+<script src="javascripts/diagram-lightbox.js"></script>
+<script src="search/main.js"></script>
+<script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+</body>
+</html>
+<!--
+MkDocs version : 1.6.1
+Build Date UTC : 2026-12-07 07:10:15.682183+00:00
+-->
