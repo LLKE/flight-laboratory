@@ -36,23 +36,23 @@ sequenceDiagram
     participant Adapter as PidLabAdapter
     participant Timer as FlightLabAdapter timer
     participant Engine as PidLabEngine
-    participant Scenario as PitchStepScenario / PitchStepPilot
-    participant Loop as pidControlLoop
+    participant Scenario as Pitch-step scenario
+    participant ControlLoop as pidControlLoop
     participant PID as PIDController
     participant Model as PitchModel
 
     Timer->>Engine: step(dt)
     Engine->>Scenario: advance(dt)
     Scenario-->>Engine: reference and optional reference-change event
-    Engine->>Loop: update(reference, dt)
-    Loop->>Model: getPrevValue()
-    Model-->>Loop: previous pitch measurement
-    Loop->>PID: getControlCommand(reference, measurement, dt)
-    PID-->>Loop: control command
-    Loop->>Model: getValue(control command, dt)
-    Model-->>Loop: updated pitch response
-    Loop-->>Engine: response
-    Engine->>Engine: store state; update effort and response metrics
+    Engine->>ControlLoop: update(reference, dt)
+    ControlLoop->>Model: getPrevValue()
+    Model-->>ControlLoop: previous pitch measurement
+    ControlLoop->>PID: getControlCommand(reference, measurement, dt)
+    PID-->>ControlLoop: control command
+    ControlLoop->>Model: getValue(control command, dt)
+    Model-->>ControlLoop: updated pitch response
+    ControlLoop-->>Engine: response
+    Engine->>Engine: update state, effort, and response metrics
     Engine-->>Adapter: step returns
     Adapter->>Engine: state()
     Engine-->>Adapter: PidLabState
