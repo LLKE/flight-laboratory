@@ -17,6 +17,40 @@ if (EXISTS "${CMAKE_CURRENT_LIST_DIR}/importedcontent/CMakeLists.txt")
     add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/importedcontent)
 endif()
 
+add_library(flight_lab_core STATIC
+    src/virtual_pilot/virtual_pilot.h
+    src/virtual_pilot/virtual_pilot.cpp
+    src/virtual_pilot/roll_sin_pilot.h
+    src/virtual_pilot/roll_sin_pilot.cpp
+    src/virtual_pilot/pitch_step_pilot.h
+    src/virtual_pilot/pitch_step_pilot.cpp
+    src/virtual_pilot/pitch_step_scenario.h
+    src/virtual_pilot/pitch_step_scenario.cpp
+
+    src/control/loops/pid_control_loop.h
+    src/control/loops/pid_control_loop.cpp
+    src/control/loops/control_loop.h
+    src/control/controllers/pid.cpp
+    src/control/controllers/pid.h
+
+    src/flight_lab_engine/flight_lab_engine.h
+    src/flight_lab_engine/pid_lab_engine.h
+    src/flight_lab_engine/pid_lab_engine.cpp
+    src/flight_lab_engine/response_metrics.h
+    src/flight_lab_engine/response_metrics.cpp
+    src/flight_lab_engine/scenario.h
+    src/flight_lab_engine/scenario_factory.h
+    src/flight_lab_engine/scenario_factory.cpp
+
+    src/models/pitch_model.h
+    src/models/pitch_model.cpp
+)
+
+target_include_directories(flight_lab_core
+    PUBLIC
+        src
+)
+
 qt_add_executable(appFlightLaboratory
     src/main.cpp
 )
@@ -62,33 +96,6 @@ qt_add_qml_module(appFlightLaboratory
         src/adapters/flight_lab_adapter.cpp
         src/adapters/pid_lab_adapter.h
         src/adapters/pid_lab_adapter.cpp
-
-        src/virtual_pilot/virtual_pilot.h
-        src/virtual_pilot/virtual_pilot.cpp
-        src/virtual_pilot/roll_sin_pilot.h
-        src/virtual_pilot/roll_sin_pilot.cpp
-        src/virtual_pilot/pitch_step_pilot.h
-        src/virtual_pilot/pitch_step_pilot.cpp
-        src/virtual_pilot/pitch_step_scenario.h
-        src/virtual_pilot/pitch_step_scenario.cpp
-
-        src/control/loops/pid_control_loop.h
-        src/control/loops/pid_control_loop.cpp
-        src/control/loops/control_loop.h
-        src/control/controllers/pid.cpp
-        src/control/controllers/pid.h
-
-        src/flight_lab_engine/flight_lab_engine.h
-        src/flight_lab_engine/pid_lab_engine.h
-        src/flight_lab_engine/pid_lab_engine.cpp
-        src/flight_lab_engine/response_metrics.h
-        src/flight_lab_engine/response_metrics.cpp
-        src/flight_lab_engine/scenario.h
-        src/flight_lab_engine/scenario_factory.h
-        src/flight_lab_engine/scenario_factory.cpp
-
-        src/models/pitch_model.h
-        src/models/pitch_model.cpp
 )
 
 set_target_properties(appFlightLaboratory PROPERTIES
@@ -100,6 +107,7 @@ set_target_properties(appFlightLaboratory PROPERTIES
 
 target_link_libraries(appFlightLaboratory
     PRIVATE
+        flight_lab_core
         Qt6::Quick
         Qt6::QuickEffects
         Qt6::Widgets

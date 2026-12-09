@@ -1,8 +1,6 @@
 #ifndef ROLLSINPILOT_H
 #define ROLLSINPILOT_H
 
-#include <QtQml/QQmlEngine>
-
 #include "virtual_pilot.h"
 
 class RollSinPilot : public VirtualPilot
