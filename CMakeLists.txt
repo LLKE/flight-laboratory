@@ -5,6 +5,8 @@ project(FlightLaboratory VERSION 0.1 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+include(CTest)
+
 find_package(Qt6 REQUIRED COMPONENTS
     Quick
     QuickEffects
@@ -45,6 +47,16 @@ add_library(flight_lab_core STATIC
     src/models/pitch_model.h
     src/models/pitch_model.cpp
 )
+
+if(BUILD_TESTING)
+    find_package(Qt6 REQUIRED COMPONENTS Test)
+
+    add_executable(test_core
+        src/tests/unit/test_core.cpp
+    )
+    target_link_libraries(test_core PRIVATE flight_lab_core Qt6::Test)
+    add_test(NAME core COMMAND test_core)
+endif()
 
 target_include_directories(flight_lab_core
     PUBLIC
