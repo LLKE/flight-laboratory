@@ -1,5 +1,7 @@
 #include <QtTest>
 
+#include <cmath>
+
 #include "control/controllers/pid.h"
 
 class TestPidController : public QObject{
@@ -68,6 +70,52 @@ private slots:
         const float command_after_reset = controller.getControlCommand(3.0f, 1.0f, 0.1f); // cmd = 2 * 2 + 1 * 0.2 + 1.0 * 2 / 0.1 = 24.2
 
         QCOMPARE(command_after_reset, 24.2f);
+    }
+
+    void combinesAllGainTerms()
+    {
+        PIDController controller({}, 2.0f, 3.0f, 0.5f);
+
+        const float command = controller.getControlCommand(3.0f, 1.0f, 0.2f);
+
+        QVERIFY(std::abs(command - 10.2f) < 1e-5f);
+    }
+
+    void respondsToNegativeErrorAndErrorDirectionChange()
+    {
+        PIDController controller({}, 2.0f, 0.0f, 0.5f);
+
+        const float negativeCommand = controller.getControlCommand(1.0f, 2.0f, 0.5f);
+        const float positiveCommand = controller.getControlCommand(2.0f, 1.0f, 0.5f);
+
+        QCOMPARE(negativeCommand, -3.0f);
+        QCOMPARE(positiveCommand, 4.0f);
+    }
+
+    void integralContributionScalesWithTimestep()
+    {
+        PIDController shortTimestep({}, 0.0f, 1.0f, 0.0f);
+        PIDController longTimestep({}, 0.0f, 1.0f, 0.0f);
+
+        const float shortCommand = shortTimestep.getControlCommand(2.0f, 0.0f, 0.1f);
+        const float longCommand = longTimestep.getControlCommand(2.0f, 0.0f, 0.2f);
+
+        QVERIFY(std::abs(shortCommand - 0.2f) < 1e-5f);
+        QVERIFY(std::abs(longCommand - 0.4f) < 1e-5f);
+    }
+
+    void derivativeContributionScalesInverselyWithTimestep()
+    {
+        PIDController shortTimestep({}, 0.0f, 0.0f, 0.5f);
+        PIDController longTimestep({}, 0.0f, 0.0f, 0.5f);
+        shortTimestep.getControlCommand(0.0f, 0.0f, 0.1f);
+        longTimestep.getControlCommand(0.0f, 0.0f, 0.2f);
+
+        const float shortCommand = shortTimestep.getControlCommand(2.0f, 0.0f, 0.1f);
+        const float longCommand = longTimestep.getControlCommand(2.0f, 0.0f, 0.2f);
+
+        QVERIFY(std::abs(shortCommand - 10.0f) < 1e-5f);
+        QVERIFY(std::abs(longCommand - 5.0f) < 1e-5f);
     }
 
 };
