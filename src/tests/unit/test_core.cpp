@@ -4,7 +4,7 @@
 
 #include "control/controllers/pid.h"
 
-class TestPidController : public QObject{
+class TestPidController : public QObject {
     Q_OBJECT
 
 private slots:
@@ -119,6 +119,7 @@ private slots:
     }
 
 };
+
 QTEST_APPLESS_MAIN(TestPidController)
 
 #include "test_core.moc"

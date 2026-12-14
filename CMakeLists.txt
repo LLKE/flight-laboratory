@@ -56,6 +56,18 @@ if(BUILD_TESTING)
     )
     target_link_libraries(test_core PRIVATE flight_lab_core Qt6::Test)
     add_test(NAME core COMMAND test_core)
+
+    add_executable(test_pitch_model
+        src/tests/unit/test_pitch_model.cpp
+    )
+    target_link_libraries(test_pitch_model PRIVATE flight_lab_core Qt6::Test)
+    add_test(NAME pitch_model COMMAND test_pitch_model)
+
+    add_executable(test_pid_control_loop
+        src/tests/unit/test_pid_control_loop.cpp
+    )
+    target_link_libraries(test_pid_control_loop PRIVATE flight_lab_core Qt6::Test)
+    add_test(NAME pid_control_loop COMMAND test_pid_control_loop)
 endif()
 
 target_include_directories(flight_lab_core
